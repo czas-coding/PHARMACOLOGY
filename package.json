@@ -1,0 +1,21 @@
+{
+  "name": "jians-pharmacology-library",
+  "version": "1.0.0",
+  "description": "Personal AI-powered pharmacology reference library with textbook RAG",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "setup": "node scripts/setup-env.js",
+    "security-check": "node scripts/security-check.js"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "multer": "^1.4.5-lts.2",
+    "pdf-parse": "^1.1.1"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
