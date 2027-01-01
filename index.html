@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>PharmaCodex — Jian's Textbook-Grounded Pharma Assistant</title>
+
+  <!-- Apple iPad PWA Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="PharmaCodex" />
+  <meta name="theme-color" content="#0F5C5C" />
+  <meta name="description" content="Comprehensive iPad-optimized pharmacology study & reference web app grounded in Katzung 16e and Goodman & Gilman 14e." />
+
+  <!-- Google Fonts: Newsreader (Editorial Serif) & Inter (Clean Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            paper: '#FAF8F5',
+            'paper-card': '#FFFFFF',
+            ink: '#1E242B',
+            'ink-muted': '#5A6572',
+            teal: {
+              DEFAULT: '#0F5C5C',
+              light: '#E6F1F1',
+              dark: '#0A4040',
+            },
+            amber: {
+              DEFAULT: '#B45309',
+              light: '#FEF3C7',
+              soft: '#FBF5EA',
+            },
+            border: '#E5E0D8',
+            'dark-bg': '#12161A',
+            'dark-card': '#1A2026',
+            'dark-border': '#2B333C',
+            'dark-ink': '#EAE6DF',
+            'dark-muted': '#9AA5B1',
+          },
+          fontFamily: {
+            serif: ['Newsreader', 'Georgia', 'Cambria', 'serif'],
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Smooth custom scrollbars for iPad/Desktop split view */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(15, 92, 92, 0.22);
+      border-radius: 9999px;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.18);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(15, 92, 92, 0.45);
+    }
+    /* Smooth card transitions */
+    .fade-in {
+      animation: fadeIn 0.24s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Hide scrollbar for horizontal pill row */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Active sidebar term highlight */
+    .term-active {
+      border-left: 3px solid #0F5C5C;
+      background-color: #E6F1F1;
+    }
+    .dark .term-active {
+      border-left: 3px solid #3B9E9E;
+      background-color: rgba(59, 158, 158, 0.16);
+    }
+    /* Print friendly tweaks */
+    @media print {
+      aside, header .no-print { display: none !important; }
+      main { margin: 0 !important; padding: 0 !important; }
+    }
+  </style>
+</head>
+<body class="bg-paper text-ink dark:bg-dark-bg dark:text-dark-ink font-sans antialiased transition-colors duration-200 selection:bg-teal/20 selection:text-teal dark:selection:bg-teal/40 dark:selection:text-white">
+
+  <!-- App Container: Persistent Split View on iPad/Desktop -->
+  <div class="flex h-screen w-full overflow-hidden">
+
+    <!-- Mobile / Collapsed Backdrop -->
+    <div id="sidebarBackdrop" class="fixed inset-0 z-30 bg-black/40 backdrop-blur-xs hidden lg:hidden transition-opacity" onclick="toggleSidebar(false)"></div>
+
+    <!-- LEFT SIDEBAR -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-[85vw] max-w-[340px] lg:w-[340px] xl:w-[360px] shrink-0 bg-paper-card dark:bg-dark-card border-r border-border dark:border-dark-border flex flex-col transition-transform duration-300 -translate-x-full lg:translate-x-0 shadow-xl lg:shadow-none">
+
+      <!-- Sidebar Header -->
+      <div class="p-4 sm:p-5 border-b border-border dark:border-dark-border flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-teal text-white flex items-center justify-center shadow-sm shrink-0">
+            <!-- Inline SVG Brand Emblem -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+              <path d="M12 7v6"/>
+              <path d="M9 10h6"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="font-serif text-xl font-bold leading-tight tracking-tight truncate">PharmaCodex</h1>
+            <p class="text-[11px] font-medium text-ink-muted dark:text-dark-muted tracking-wide uppercase truncate">Jian's Pharma Assistant</p>
+          </div>
+        </div>
+        <button onclick="toggleSidebar(false)" class="lg:hidden p-2 rounded-lg text-ink-muted hover:bg-paper dark:hover:bg-dark-bg" aria-label="Close sidebar">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="px-4 pt-3 pb-2">
+        <div class="relative">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted dark:text-dark-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="Search term, drug class, disease..."
+            oninput="renderSidebarList()"
+            class="w-full pl-9 pr-3 py-2.5 text-sm rounded-xl bg-paper dark:bg-dark-bg border border-border dark:border-dark-border focus:outline-none focus:ring-2 focus:ring-teal/30 focus:border-teal transition-all"
+          />
+        </div>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div class="px-4 py-2 border-b border-border dark:border-dark-border">
+        <div id="categoryPills" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Quick Stats Row -->
+      <div class="px-4 py-2 bg-paper/60 dark:bg-dark-bg/40 border-b border-border dark:border-dark-border flex items-center justify-between text-[11px] text-ink-muted dark:text-dark-muted">
+        <span id="termCountLabel">12 terms</span>
+        <div class="flex items-center gap-3">
+          <span id="masteredCountLabel" class="flex items-center gap-1">
+            <span class="w-2 h-2 rounded-full bg-teal"></span> 0 mastered
+          </span>
+          <span id="bookmarkCountLabel" class="flex items-center gap-1">
+            <span class="w-2 h-2 rounded-full bg-amber"></span> 0 saved
+          </span>
+        </div>
+      </div>
+
+      <!-- Scrollable Term List -->
+      <div id="termList" class="flex-1 overflow-y-auto divide-y divide-border/60 dark:divide-dark-border/60">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Sidebar Action Buttons -->
+      <div class="p-3 border-t border-border dark:border-dark-border bg-paper/50 dark:bg-dark-bg/40 space-y-2">
+        <button onclick="openAddTermModal()" class="w-full py-2.5 px-4 rounded-xl bg-teal hover:bg-teal-dark text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition-all active:scale-[0.99]">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+          Add Custom Term
+        </button>
+        <div class="flex gap-2">
+          <button onclick="openSettingsModal()" class="flex-1 py-2 px-3 rounded-xl border border-border dark:border-dark-border bg-paper-card dark:bg-dark-card hover:border-teal text-xs font-medium flex items-center justify-center gap-1.5 transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/></svg>
+            AI Lookup Settings
+          </button>
+          <button onclick="exportCustomLibrary()" title="Export Custom Terms JSON" class="py-2 px-3 rounded-xl border border-border dark:border-dark-border bg-paper-card dark:bg-dark-card hover:border-teal text-xs font-medium transition-colors">
+            Export
+          </button>
+        </div>
+        <!-- Google Drive Footer Link -->
+        <a href="https://drive.google.com/drive/folders/1e1oDXMIoFL0iOjSTfNppEnqvKoVBQZEK?usp=drive_link" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-1.5 pt-1 text-[11px] font-medium text-teal dark:text-[#5EC4C4] hover:underline">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+          Open Google Drive Pharma Folder
+        </a>
+      </div>
+    </aside>
+
+    <!-- RIGHT READING CANVAS -->
+    <div class="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
+
+      <!-- Top Utility Bar -->
+      <header class="shrink-0 h-14 px-4 sm:px-6 lg:px-8 border-b border-border dark:border-dark-border bg-paper/90 dark:bg-dark-bg/90 backdrop-blur-md flex items-center justify-between gap-3 z-20">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="toggleSidebar(true)" class="lg:hidden p-2 -ml-2 rounded-xl hover:bg-border/40 dark:hover:bg-dark-border/40 text-ink dark:text-dark-ink" aria-label="Open menu">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+          </button>
+          <span id="breadcrumbCategory" class="text-xs font-semibold uppercase tracking-wider text-teal dark:text-[#5EC4C4] truncate">ANS / Cholinergic</span>
+        </div>
+
+        <div class="flex items-center gap-2 no-print">
+          <!-- Import JSON Button -->
+          <label class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border dark:border-dark-border bg-paper-card dark:bg-dark-card text-xs font-medium cursor-pointer hover:border-teal transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+            Import JSON
+            <input type="file" accept=".json" class="hidden" onchange="importCustomLibrary(event)" />
+          </label>
+          <!-- Dark Mode Toggle -->
+          <button onclick="toggleDarkMode()" id="darkModeBtn" class="p-2 rounded-xl border border-border dark:border-dark-border bg-paper-card dark:bg-dark-card hover:border-teal transition-colors" aria-label="Toggle dark mode" title="Toggle Dark Mode">
+            <svg id="moonIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            <svg id="sunIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 hidden dark:block text-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Reading Canvas Content -->
+      <main id="readingCanvas" class="flex-1 overflow-y-auto px-4 sm:px-8 lg:px-10 xl:px-14 py-6 sm:py-8">
+        <!-- Populated dynamically -->
+      </main>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION (Replaces alert()) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl bg-ink text-white dark:bg-paper-card dark:text-ink shadow-lg border border-transparent dark:border-border text-sm font-medium flex items-center gap-2 transition-all duration-300 opacity-0 translate-y-4 pointer-events-none">
+    <span id="toastMessage">Saved!</span>
+  </div>
+
+  <!-- QUICK CLARIFICATION POPOVER MODAL (For Follow-Up Terms not in library) -->
+  <div id="popoverModal" class="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs hidden items-center justify-center p-4" onclick="if(event.target===this) closePopoverModal()">
+    <div class="bg-paper-card dark:bg-dark-card border border-border dark:border-dark-border rounded-2xl max-w-md w-full p-6 shadow-2xl fade-in">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-amber">Quick Clarification</span>
+          <h3 id="popoverTerm" class="font-serif text-2xl font-bold mt-0.5"></h3>
+          <p id="popoverPhonetic" class="text-xs text-ink-muted dark:text-dark-muted mt-1 font-mono"></p>
+        </div>
+        <button onclick="closePopoverModal()" class="p-1.5 rounded-lg hover:bg-paper dark:hover:bg-dark-bg">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <p id="popoverDef" class="mt-4 text-sm leading-relaxed text-ink/90 dark:text-dark-ink/90"></p>
+      <div class="mt-5 flex justify-end gap-2">
+        <button id="popoverSpeakBtn" class="px-3.5 py-2 rounded-xl bg-teal-light text-teal dark:bg-teal/20 dark:text-[#6AD1D1] text-xs font-semibold flex items-center gap-1.5">
+          🔊 Pronounce
+        </button>
+        <button onclick="closePopoverModal()" class="px-4 py-2 rounded-xl bg-teal text-white text-xs font-semibold">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD CUSTOM TERM MODAL -->
+  <div id="addTermModal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs hidden items-center justify-center p-4 overflow-y-auto" onclick="if(event.target===this) closeAddTermModal()">
+    <div class="bg-paper-card dark:bg-dark-card border border-border dark:border-dark-border rounded-2xl max-w-2xl w-full p-6 shadow-2xl my-8 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-4 border-b border-border dark:border-dark-border">
+        <div>
+          <h2 class="font-serif text-2xl font-bold">Add Custom Pharmacology Term</h2>
+          <p class="text-xs text-ink-muted dark:text-dark-muted">Saved permanently to your browser's localStorage.</p>
+        </div>
+        <button onclick="closeAddTermModal()" class="p-2 rounded-lg hover:bg-paper dark:hover:bg-dark-bg">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Optional AI Auto-Generate Bar -->
+      <div class="mt-4 p-3.5 rounded-xl bg-amber-soft dark:bg-amber/10 border border-amber/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="text-xs">
+          <span class="font-semibold text-amber">AI Auto-Fill (Optional):</span> Enter a term name below and let Gemini generate a Katzung/Goodman-grounded entry.
+        </div>
+        <button type="button" onclick="autoGenerateWithAI()" id="aiGenerateBtn" class="shrink-0 px-3.5 py-2 rounded-lg bg-amber text-white text-xs font-semibold hover:opacity-90 transition-opacity">
+          ✨ Auto-Fill with AI
+        </button>
+      </div>
+
+      <form id="addTermForm" onsubmit="saveCustomTerm(event)" class="mt-4 space-y-4 text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Term Name *</label>
+            <input id="f_name" required placeholder="e.g., Pilocarpine" class="w-full px-3 py-2 rounded-xl bg-paper dark:bg-dark-bg border border-border dark:border-dark-border focus:outline-none focus:ring-2 focus:ring-teal/30" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Category *</label>
+            <select id="f_category" class="w-full px-3 py-2 rounded-xl bg-paper dark:bg-dark-bg border border-border dark:border-dark-border">
+              <option>Custom Terms</option>
+              <option>ANS / Cholinergic</option>
+              <option>ANS / Adrenergic</option>
+              <option>Pharmacokinetics</option>
+              <option>Pharmacodynamics</option>
+              <option>Toxicology & Antidotes</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold mb-1">IPA Phonetic</label>
+            <input id="f_ipa" placeholder="/ˌpaɪ.loʊˈkɑːr.piːn/" class="w-full px-3 py-2 rounded-xl bg-paper dark:bg-dark-bg border border-border dark:border-dark-border" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Easy Pronunciation</label>
+            <input id="f_pronounce" placeholder="pye-loh-KAR-peen" class="w-full px-3 py-2 rounded-xl bg-paper dark:bg-dark-bg border border-border dark:border-dark-border" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Textbook Citation (Katzung / G&G)</label>
+          <input id="f_source" placeholder="Katzung 16e: Sec. II, Ch. 7, p. 115" class="w-full px-3 py-2 rounded-xl bg-paper dark:bg-dark-bg border border-border dark:border-dark-border" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">WHAT (Definition) *</label>
+            <textarea id="f_what" required rows="3" class="w-full px-3 py-2 rounded-xl bg-paper dark:bg-dark-bg border border-border dark:border-dark-border"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">HOW (Mechanism) *</label>
+            <textarea id="f_how" required rows="3" class="w-full px-3 py-2 rounded-xl bg-paper dark:bg-dark-bg border border-border dark:border-dark-border"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">WHY (Significance) *</label>
+            <textarea id="f_why" required rows="3" class="w-full px-3 py-2 rounded-xl bg-paper dark:bg-dark-bg border border-border dark:border-dark-border"></textarea>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Explain It to an Audience</label>
+            <textarea id="f_audience" rows="2" class="w-full px-3 py-2 rounded-xl bg-paper dark:bg-dark-bg border border-border dark:border-dark-border"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Everyday Analogy</label>
+            <textarea id="f_analogy" rows="2" class="w-full px-3 py-2 rounded-xl bg-paper dark:bg-dark-bg border border-border dark:border-dark-border"></textarea>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Disease & Pathophysiology Connection</label>
+          <textarea id="f_disease" rows="2" class="w-full px-3 py-2 rounded-xl bg-paper dark:bg-dark-bg border border-border dark:border-dark-border"></textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Drugs Affecting It</label>
+            <textarea id="f_drugs" rows="2" class="w-full px-3 py-2 rounded-xl bg-paper dark:bg-dark-bg border border-border dark:border-dark-border"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Adverse Effects / Toxicity & Antidotes</label>
+            <textarea id="f_adverse" rows="2" class="w-full px-3 py-2 rounded-xl bg-paper dark:bg-dark-bg border border-border dark:border-dark-border"></textarea>
+          </div>
+        </div>
+        <div class="pt-3 border-t border-border dark:border-dark-border flex justify-end gap-2">
+          <button type="button" onclick="closeAddTermModal()" class="px-4 py-2 rounded-xl border border-border dark:border-dark-border text-xs font-semibold">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-teal text-white text-xs font-semibold hover:bg-teal-dark">Save Term</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- AI LOOKUP SETTINGS MODAL -->
+  <div id="settingsModal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs hidden items-center justify-center p-4" onclick="if(event.target===this) closeSettingsModal()">
+    <div class="bg-paper-card dark:bg-dark-card border border-border dark:border-dark-border rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-border dark:border-dark-border">
+        <h2 class="font-serif text-xl font-bold">AI Lookup Settings</h2>
+        <button onclick="closeSettingsModal()" class="p-1.5 rounded-lg hover:bg-paper dark:hover:bg-dark-bg">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <p class="text-xs text-ink-muted dark:text-dark-muted mt-3 leading-relaxed">
+        Optionally store your own <strong>Gemini API Key</strong> in this browser's localStorage to enable one-click AI auto-generation for custom terms on GitHub Pages. Your key never leaves your device.
+      </p>
+      <div class="mt-4">
+        <label class="block text-xs font-semibold mb-1">Gemini API Key</label>
+        <input id="apiKeyInput" type="password" placeholder="AIza..." class="w-full px-3 py-2.5 rounded-xl bg-paper dark:bg-dark-bg border border-border dark:border-dark-border text-sm focus:outline-none focus:ring-2 focus:ring-teal/30" />
+      </div>
+      <div class="mt-5 flex justify-between items-center">
+        <button onclick="clearApiKey()" class="text-xs text-red-600 dark:text-red-400 hover:underline font-medium">Clear Key</button>
+        <div class="flex gap-2">
+          <button onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl border border-border dark:border-dark-border text-xs font-semibold">Cancel</button>
+          <button onclick="saveApiKey()" class="px-4 py-2 rounded-xl bg-teal text-white text-xs font-semibold">Save Key</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION SCRIPT -->
+  <script>
+    // =========================================================================
+    // 1. REFERENCE LINKS & CONSTANTS
+    // =========================================================================
+    const BOOK_LINKS = {
+      katzung: {
+        label: "Katzung's Basic & Clinical Pharmacology, 16th Ed. (2024)",
+        url: "https://drive.google.com/file/d/1uMOgluHFx_vDoAzQet_sxG5bNkpf7iGW/view?usp=drivesdk",
+        apa: "Vanderah, T. W. (Ed.). (2024). Katzung's basic & clinical pharmacology (16th ed.). McGraw Hill."
+      },
+      goodman: {
+        label: "Goodman & Gilman's The Pharmacological Basis of Therapeutics, 14th Ed. (2023)",
+        url: "https://drive.google.com/file/d/1jNlTtpoxAy_iaoF1oaEfWot33BlCefTk/view?usp=drivesdk",
+        apa: "Brunton, L. L., & Knollmann, B. C. (Eds.). (2023). Goodman & Gilman's: The pharmacological basis of therapeutics (14th ed.). McGraw Hill."
+      }
+    };
+
+    const CATEGORIES = [
+      "All",
+      "ANS / Cholinergic",
+      "ANS / Adrenergic",
+      "Pharmacokinetics",
+      "Pharmacodynamics",
+      "Toxicology & Antidotes",
+      "Custom Terms"
+    ];
+
+    const CATEGORY_COLORS = {
+      "ANS / Cholinergic": "bg-teal",
+      "ANS / Adrenergic": "bg-rose-600",
+      "Pharmacokinetics": "bg-indigo-600",
+      "Pharmacodynamics": "bg-emerald-600",
+      "Toxicology & Antidotes": "bg-amber",
+      "Custom Terms": "bg-slate-500"
+    };
+
+    // =========================================================================
+    // 2. PRE-LOADED KNOWLEDGE BASE (12 Core Terms Grounded in Katzung 16e & G&G 14e)
+    // =========================================================================
+    const CORE_TERMS = [
+      {
+        id: "acetylcholine",
+        name: "Acetylcholine (ACh)",
+        category: "ANS / Cholinergic",
+        ipa: "/əˌsiː.təlˈkoʊ.liːn/",
+        pronounce: "uh-SEE-tul-KOH-leen",
+        sources: [
+          "Katzung 16e: Sec. II, Ch. 6 (pp. 93–110) & Ch. 7 (pp. 111–128)",
+          "Goodman & Gilman 14e: Sec. II, Ch. 10 (Cholinergic Transmission)",
+          "NCM106-1: Autonomic Nervous System Handout"
+        ],
+        what: "The primary neurotransmitter of the parasympathetic nervous system, all autonomic ganglia (sympathetic and parasympathetic), the adrenal medulla, the somatic neuromuscular junction (NMJ), and select CNS pathways involved in memory and arousal.",
+        how: "Synthesized in cholinergic nerve terminals by choline acetyltransferase (ChAT) from acetyl-CoA and choline (imported via rate-limiting CHT1 transporter). Stored in vesicles via VAChT and released by Ca²⁺-dependent SNARE-mediated exocytosis. Binds to two receptor families: Muscarinic (M1–M5, GPCRs: M1/M3/M5 = Gq → ↑IP3/DAG; M2/M4 = Gi → ↓cAMP, ↑K⁺ efflux) and Nicotinic (NN in ganglia, NM at skeletal muscle; ligand-gated Na⁺/K⁺ ion channels). Rapidly hydrolyzed within milliseconds by acetylcholinesterase (AChE) into acetate and choline.",
+        why: "Regulates 'rest-and-digest' homeostasis: slows heart rate (M2), promotes GI motility and exocrine secretions (M3), contracts bladder detrusor for urination (M3), constricts pupils/miosis (M3), and triggers voluntary skeletal muscle contraction (NM). Understanding ACh explains both cholinergic crisis and anticholinergic toxicity.",
+        audience: "Imagine your body has a 'calm down, digest, and move your muscles' chemical messenger—that's Acetylcholine. Whenever you take a deep breath after a meal, blink, read a book up close, or flex your arm, ACh delivers the signal in a fraction of a second, and then an enzyme called AChE immediately sweeps it away so the signal doesn't get stuck 'on.'",
+        analogy: "Think of ACh as a text message that automatically self-destructs after being read. ChAT is the phone that writes it, VAChT puts it in the outbox, Ca²⁺ presses 'Send,' the receptor reads it, and AChE hits 'Delete' in milliseconds so the next message can come through cleanly.",
+        curiosity: {
+          hook: "Why can a person exposed to a nerve agent or organophosphate pesticide die from drowning in their own secretions while simultaneously having paralyzed breathing muscles?",
+          why: "Organophosphates irreversibly phosphorylate AChE, causing massive ACh accumulation at EVERY cholinergic synapse. Overstimulation of muscarinic (M3) receptors causes bronchorrhea and bronchospasm ('drowning'), while relentless depolarization at nicotinic (NM) receptors causes neuromuscular depolarization blockade and respiratory muscle paralysis.",
+          question: "In treating organophosphate poisoning, why do we give BOTH Atropine and Pralidoxime (2-PAM)?",
+          answer: "Atropine competitively blocks excess ACh at muscarinic (M1–M5) receptors to stop bronchorrhea and bradycardia, but has NO effect on nicotinic (NM) receptors. Pralidoxime (2-PAM) is required to regenerate AChE before 'aging' occurs, restoring neuromuscular function and reversing muscle paralysis."
+        },
+        disease: "Myasthenia Gravis (autoantibodies against NM receptors → fatigable weakness), Alzheimer's Disease (loss of CNS cholinergic neurons in the nucleus basalis of Meynert → cognitive decline), and Glaucoma (impaired aqueous humor outflow).",
+        drugsMatrix: {
+          affecting: "Direct Agonists: Bethanechol (M3), Pilocarpine (M3). Indirect AChE Inhibitors: Physostigmine, Neostigmine, Pyridostigmine, Donepezil. Antagonists: Atropine (muscarinic), Succinylcholine/Rocuronium (NMJ).",
+          adverse: "Excess ACh causes cholinergic crisis (DUMBBELSS / SLUDGE): Diarrhea, Urination, Miosis, Bronchospasm/Bronchorrhea, Bradycardia, Emesis, Lacrimation, Sweating, Salivation.",
+          toxicity: "Organophosphate pesticides (parathion, malathion) and nerve agents (sarin) cause irreversible AChE inhibition with life-threatening bronchorrhea, seizures, and respiratory paralysis.",
+          antidotes: "1. Atropine (IV, titrated to drying of pulmonary secretions) for muscarinic blockade. 2. Pralidoxime (2-PAM) early before enzyme aging to reactivate AChE at nicotinic NMJs. 3. Benzodiazepines for seizures."
+        },
+        followUp: [
+          { term: "Acetylcholinesterase", ipa: "/əˌsiː.təlˌkoʊ.lɪˈnɛs.tə.reɪs/", pronounce: "uh-SEE-tul-koh-lih-NES-tur-ayss", def: "The enzyme located in the synaptic cleft that rapidly hydrolyzes acetylcholine into choline and acetate." },
+          { term: "Muscarinic", ipa: "/ˌmʌs.kəˈrɪn.ɪk/", pronounce: "mus-kuh-RIN-ik", def: "G-protein-coupled cholinergic receptors (M1–M5) found primarily on parasympathetic effector organs." },
+          { term: "Nicotinic", ipa: "/ˌnɪk.əˈtɪn.ɪk/", pronounce: "nik-uh-TIN-ik", def: "Ligand-gated ion channel cholinergic receptors located in autonomic ganglia (NN) and skeletal muscle (NM)." },
+          { term: "Bethanechol", ipa: "/bəˈθæn.ə.kɒl/", pronounce: "buh-THAN-uh-kol", jumpId: "bethanechol", def: "A direct-acting, AChE-resistant M3-selective muscarinic agonist." }
+        ]
+      },
+      {
+        id: "atropine",
+        name: "Atropine",
+        category: "ANS / Cholinergic",
+        ipa: "/ˈæt.rə.piːn/",
+        pronounce: "AT-roh-peen",
+        sources: [
+          "Katzung 16e: Sec. II, Ch. 8 (pp. 129–141)",
+          "Goodman & Gilman 14e: Sec. II, Ch. 11 (Muscarinic Receptor Agonists and Antagonists)"
+        ],
+        what: "The prototype tertiary amine competitive antagonist at muscarinic (M1–M5) acetylcholine receptors, derived from the deadly nightshade plant (Atropa belladonna).",
+        how: "Reversibly binds to the orthosteric site of muscarinic GPCRs without activating them, shifting the dose-response curve of ACh to the right. Because it is a tertiary amine, it readily crosses the blood-brain barrier (BBB) and produces CNS effects in addition to peripheral vagolytic and antisecretory actions.",
+        why: "Critical emergency drug for symptomatic bradycardia, first-line muscarinic antidote in organophosphate/carbamate poisoning, used in ophthalmology for mydriasis/cycloplegia, and preoperatively to reduce airway secretions.",
+        audience: "If Acetylcholine is the body's brake pedal on the heart and accelerator on body secretions, Atropine puts a wooden block under that pedal. It speeds up a dangerously slow heart and dries up excessive airway mucus and saliva.",
+        analogy: "Think of Atropine as putting noise-canceling headphones over all the muscarinic receptors—ACh is still shouting in the room, but the receptors can't hear it until an overwhelming amount of ACh shows up.",
+        curiosity: {
+          hook: "Why does the classic anticholinergic toxicity mnemonic say 'Red as a beet, dry as a bone, blind as a bat, mad as a hatter, hot as a hare'?",
+          why: "Muscarinic blockade stops sweating (dry & hot), triggers compensatory cutaneous vasodilation (red), dilates pupils and paralyzes accommodation (blind), and blocks CNS muscarinic receptors (delirium/'mad').",
+          question: "Which drug is the specific antidote for severe central and peripheral atropine toxicity?",
+          answer: "Physostigmine! Because it is a tertiary amine carbamate AChE inhibitor, it crosses the BBB to reverse BOTH CNS delirium and peripheral anticholinergic symptoms. Neostigmine cannot cross the BBB."
+        },
+        disease: "Sinus bradycardia, AV nodal block, organophosphate toxicity, and acute angle-closure glaucoma (CONTRAINDICATED in narrow-angle glaucoma and benign prostatic hyperplasia).",
+        drugsMatrix: {
+          affecting: "Direct competitor with ACh, bethanechol, and pilocarpine. Synergistic anticholinergic burden with diphenhydramine, tricyclic antidepressants (TCAs), and benztropine.",
+          adverse: "Xerostomia (dry mouth), blurred vision/photophobia, urinary retention, constipation, tachycardia, decreased sweating (hyperthermia).",
+          toxicity: "Anticholinergic toxidrome ('Alice in Wonderland' / Mad as a hatter): hyperthermia, flushed dry skin, mydriasis, delirium, hallucinations, urinary retention, tachycardia.",
+          antidotes: "Physostigmine (IV, slow) for life-threatening CNS/peripheral anticholinergic toxicity. Supportive cooling and benzodiazepines for agitation."
+        },
+        followUp: [
+          { term: "Physostigmine & Neostigmine", ipa: "/ˌfaɪ.soʊˈstɪɡ.miːn/", pronounce: "fye-soh-STIG-meen", jumpId: "physostigmine-neostigmine", def: "Reversible carbamate AChE inhibitors; physostigmine crosses the BBB." },
+          { term: "Mydriasis", ipa: "/mɪˈdraɪ.ə.sɪs/", pronounce: "mih-DRY-uh-sis", def: "Dilation of the pupil caused by contraction of radial muscle or relaxation of circular sphincter." },
+          { term: "Cycloplegia", ipa: "/ˌsaɪ.kləˈpliː.dʒə/", pronounce: "sye-kloh-PLEE-juh", def: "Paralysis of the ciliary muscle of the eye, resulting in loss of accommodation for near vision." }
+        ]
+      },
+      {
+        id: "bethanechol",
+        name: "Bethanechol",
+        category: "ANS / Cholinergic",
+        ipa: "/bəˈθæn.ə.kɒl/",
+        pronounce: "buh-THAN-uh-kol",
+        sources: [
+          "Katzung 16e: Sec. II, Ch. 7 (pp. 114–116)",
+          "Goodman & Gilman 14e: Sec. II, Ch. 11"
+        ],
+        what: "A direct-acting, synthetic choline ester that selectively stimulates muscarinic (primarily M3) receptors and is completely resistant to hydrolysis by acetylcholinesterase (AChE).",
+        how: "Because of its β-methyl group (eliminates nicotinic activity) and carbamic acid ester group (blocks AChE breakdown), it binds selectively to M3 GPCRs (Gq → ↑IP3/DAG → ↑intracellular Ca²⁺), strongly contracting bladder detrusor muscle and GI smooth muscle while relaxing trigone/sphincter muscles.",
+        why: "Used orally or subcutaneously to treat non-obstructive postoperative or postpartum urinary retention, neurogenic atony of the bladder, and paralytic ileus.",
+        audience: "After surgery or childbirth, the bladder sometimes 'falls asleep' and forgets to squeeze. Bethanechol acts like a long-lasting wake-up call specifically for the bladder and gut muscles so patients can empty their bladder safely.",
+        analogy: "If ACh is a firework that disappears in a flash, Bethanechol is a steady flashlight aimed straight at the bladder and gut—no nicotine side effects, and the cleanup crew (AChE) can't turn it off.",
+        curiosity: {
+          hook: "Why should Bethanechol NEVER be given to a patient with a mechanical urinary obstruction (like a kidney stone) or asthma?",
+          why: "Forcing the detrusor muscle to contract against a physical blockage can rupture the bladder! In asthma, M3 stimulation constricts bronchial smooth muscle and increases mucus, triggering a severe attack.",
+          question: "Why is Bethanechol never administered intravenously (IV) or intramuscularly (IM)?",
+          answer: "IV/IM administration causes severe, rapid muscarinic crisis including profound hypotension, bradycardia, bronchospasm, and abdominal cramping."
+        },
+        disease: "Postoperative/postpartum urinary retention, neurogenic bladder atony, paralytic ileus. Contraindicated in asthma, COPD, peptic ulcer disease, hyperthyroidism, and mechanical GI/urinary obstruction.",
+        drugsMatrix: {
+          affecting: "Direct M3 agonist. Antagonized directly by Atropine.",
+          adverse: "Sweating, salivation, flushing, abdominal cramping, nausea, urinary urgency, mild hypotension/reflex tachycardia.",
+          toxicity: "Cholinergic crisis (DUMBBELSS) if overdosed or given parenterally.",
+          antidotes: "Atropine sulfate (IV/SC) rapidly reverses all muscarinic effects."
+        },
+        followUp: [
+          { term: "Acetylcholine (ACh)", ipa: "/əˌsiː.təlˈkoʊ.liːn/", pronounce: "uh-SEE-tul-KOH-leen", jumpId: "acetylcholine", def: "Endogenous neurotransmitter from which bethanechol is structurally derived." },
+          { term: "Atropine", ipa: "/ˈæt.rə.piːn/", pronounce: "AT-roh-peen", jumpId: "atropine", def: "Antidote for bethanechol overdose." }
+        ]
+      },
+      {
+        id: "physostigmine-neostigmine",
+        name: "Physostigmine & Neostigmine",
+        category: "ANS / Cholinergic",
+        ipa: "/ˌfaɪ.soʊˈstɪɡ.miːn/ • /ˌniː.oʊˈstɪɡ.miːn/",
+        pronounce: "fye-soh-STIG-meen • nee-oh-STIG-meen",
+        sources: [
+          "Katzung 16e: Sec. II, Ch. 7 (pp. 117–126)",
+          "Goodman & Gilman 14e: Sec. II, Ch. 10 & Ch. 12"
+        ],
+        what: "Reversible, indirect-acting carbamate acetylcholinesterase (AChE) inhibitors that prolong the action of endogenous acetylcholine at both muscarinic and nicotinic synapses.",
+        how: "They carbamoylate the serine hydroxyl group at the active site of AChE (hydrolysis takes hours instead of milliseconds). Key difference: Physostigmine is an uncharged **tertiary amine** that crosses the BBB into the CNS. Neostigmine is a permanently charged **quaternary amine** that CANNOT cross the BBB and stays strictly peripheral.",
+        why: "Physostigmine is the antidote for central & peripheral atropine toxicity. Neostigmine is a mainstay for Myasthenia Gravis, postoperative ileus/urinary retention, and reversal of non-depolarizing neuromuscular blockade (e.g., rocuronium).",
+        audience: "Both drugs act like bodyguards that protect ACh from being destroyed. The only difference is their passport: Physostigmine can enter the brain (to treat atropine delirium), while Neostigmine stays outside the brain (to strengthen muscles in Myasthenia Gravis).",
+        analogy: "Think of the blood-brain barrier as a VIP club. Physostigmine has no electric charge, so it walks right in. Neostigmine wears a neon 'charged ion' badge, so the bouncer keeps it outside in the body.",
+        curiosity: {
+          hook: "Why is Neostigmine almost always paired with Glycopyrrolate or Atropine when reversing surgical muscle paralysis?",
+          why: "Neostigmine increases ACh at BOTH nicotinic (NM) and muscarinic receptors. We want the NM effect (moving muscles), NOT the M2/M3 effects (bradycardia, salivation). Atropine/glycopyrrolate blocks only the muscarinic side effects!",
+          question: "How do you clinically distinguish a Myasthenic Crisis from a Cholinergic Crisis?",
+          answer: "Historically via the Edrophonium (Tensilon) test (very short-acting AChE inhibitor): temporary improvement = myasthenic crisis (under-treated); worsening weakness = cholinergic crisis (over-treated)."
+        },
+        disease: "Myasthenia Gravis (Neostigmine/Pyridostigmine), Anticholinergic delirium (Physostigmine), Postoperative neuromuscular blockade reversal.",
+        drugsMatrix: {
+          affecting: "Indirect cholinomimetics. Require intact endogenous ACh release to work. Antagonized at muscarinic sites by Atropine.",
+          adverse: "Nausea, vomiting, diarrhea, cramping, salivation, bradycardia. Physostigmine adds CNS risk (seizures at high doses).",
+          toxicity: "Cholinergic crisis with fasciculations and depolarization blockade at NMJ.",
+          antidotes: "Atropine reverses muscarinic signs; supportive airway management for nicotinic muscle weakness."
+        },
+        followUp: [
+          { term: "Blood-Brain Barrier (BBB)", ipa: "/blʌd breɪn ˈbær.i.ər/", pronounce: "blud brayn BAR-ee-er", def: "Tightly sealed capillary endothelium in the CNS that blocks charged/polar molecules like neostigmine." },
+          { term: "Atropine", ipa: "/ˈæt.rə.piːn/", pronounce: "AT-roh-peen", jumpId: "atropine", def: "Tertiary amine antimuscarinic whose toxicity is reversed by physostigmine." }
+        ]
+      },
+      {
+        id: "epinephrine",
+        name: "Epinephrine",
+        category: "ANS / Adrenergic",
+        ipa: "/ˌɛp.ɪˈnɛf.rɪn/",
+        pronounce: "eh-pih-NEF-rin",
+        sources: [
+          "Katzung 16e: Sec. II, Ch. 9 (pp. 142–160)",
+          "Goodman & Gilman 14e: Sec. II, Ch. 14 (Adrenergic Agonists & Antagonists)"
+        ],
+        what: "The prototype endogenous catecholamine synthesized in the adrenal medulla; a potent non-selective agonist at α1, α2, β1, and β2 adrenergic receptors.",
+        how: "Produces dose-dependent receptor activation: At low doses, β2 (Gs → ↑cAMP → bronchodilation, vasodilation in skeletal muscle) and β1 (Gs → ↑HR, ↑contractility) predominate. At higher doses, α1 (Gq → ↑IP3/DAG → potent vasoconstriction, ↑SVR, ↑BP) dominates. Metabolized rapidly by COMT and MAO.",
+        why: "First-line, life-saving drug for **anaphylaxis** (0.3–0.5 mg IM into the vastus lateralis/mid-outer thigh): opens airways (β2), supports blood pressure/reduces mucosal edema (α1), increases cardiac output (β1), and inhibits mast cell degranulation (β2).",
+        audience: "Epinephrine is the body's built-in emergency rescue signal—your 'fight-or-flight' hormone. In a severe allergic reaction, it simultaneously opens swollen airways, squeezes leaky blood vessels back up, and boosts the heart.",
+        analogy: "Think of Epinephrine as pulling the fire alarm inside your body: every system flips from 'rest mode' to 'maximum survival speed' in seconds.",
+        curiosity: {
+          hook: "What is 'Epinephrine Reversal,' and how does it prove Epinephrine activates both α1 and β2 receptors?",
+          why: "When you give an α1-blocker (like phentolamine) BEFORE epinephrine, α1 vasoconstriction is blocked. Epinephrine's unopposed β2 vasodilation then takes over—causing blood pressure to DROP instead of rise!",
+          question: "Why must Epinephrine for anaphylaxis be given IM in the outer thigh rather than subcutaneously (SC)?",
+          answer: "IM injection into the vascular vastus lateralis achieves rapid, reliable peak plasma concentrations in minutes, whereas SC absorption is dangerously slow during shock-induced skin vasoconstriction."
+        },
+        disease: "Anaphylactic shock, cardiac arrest (ACLS), severe status asthmaticus, symptomatic bradycardia, and adjunct to local anesthetics (vasoconstriction prolongs numbness and reduces bleeding).",
+        drugsMatrix: {
+          affecting: "Direct α/β agonist. Antagonized by α-blockers (phentolamine) and β-blockers (propranolol).",
+          adverse: "Anxiety, tremor, palpitations, tachycardia, headache, elevated blood glucose (β2 glycogenolysis).",
+          toxicity: "Severe hypertensive crisis, cerebral hemorrhage, lethal ventricular arrhythmias, myocardial ischemia.",
+          antidotes: "Stop infusion. Treat severe hypertension/vasoconstriction with phentolamine (α-blocker) or nitroprusside; careful use of β-blockers to avoid unopposed α1 crisis."
+        },
+        followUp: [
+          { term: "Propranolol", ipa: "/proʊˈpræn.ə.lɒl/", pronounce: "proh-PRAN-uh-lol", jumpId: "propranolol", def: "Non-selective β-blocker that opposes epinephrine's cardiac and bronchodilator actions." },
+          { term: "Catecholamine", ipa: "/ˌkæt.əˈkoʊ.lə.miːn/", pronounce: "kat-uh-KOH-luh-meen", def: "Monoamine neurotransmitters (epinephrine, norepinephrine, dopamine) sharing a catechol ring." }
+        ]
+      },
+      {
+        id: "clonidine",
+        name: "Clonidine",
+        category: "ANS / Adrenergic",
+        ipa: "/ˈklɒn.ɪ.diːn/",
+        pronounce: "KLON-ih-deen",
+        sources: [
+          "Katzung 16e: Sec. II, Ch. 9 & Sec. III, Ch. 11 (pp. 177–199)",
+          "Goodman & Gilman 14e: Sec. II, Ch. 14"
+        ],
+        what: "A centrally acting selective α2-adrenergic autoreceptor agonist used as an antihypertensive, analgesic adjunct, and management tool for opioid withdrawal.",
+        how: "Crosses the BBB and stimulates presynaptic α2 autoreceptors (Gi → ↓cAMP) in the brainstem vasomotor center (nucleus tractus solitarii). This triggers negative feedback, turning down sympathetic outflow to the heart and blood vessels → ↓HR, ↓SVR, ↓BP.",
+        why: "Effectively lowers blood pressure in resistant hypertension, reduces sympathetic surge symptoms during opioid withdrawal (sweating, tachycardia, anxiety), and helps in ADHD/Tourette's.",
+        audience: "Clonidine goes straight to the brain's 'stress control room' and turns down the volume knob on adrenaline signals going to the rest of the body.",
+        analogy: "Think of α2 receptors as the brain's built-in thermostat sensor for adrenaline. Clonidine tricks the sensor into thinking the house is already too hot, so the furnace shuts off.",
+        curiosity: {
+          hook: "Why can abruptly stopping Clonidine cause a life-threatening hypertensive crisis?",
+          why: "Chronic α2 suppression causes the body to upregulate sympathetic sensitivity and store extra norepinephrine. Suddenly removing clonidine unleashes a massive sympathetic rebound surge!",
+          question: "How must Clonidine be discontinued safely?",
+          answer: "Gradually tapered over at least 2–4 days (or longer) while monitoring blood pressure and heart rate closely."
+        },
+        disease: "Hypertension (especially resistant), opioid withdrawal syndrome, ADHD, severe cancer pain (epidural).",
+        drugsMatrix: {
+          affecting: "Central α2 agonist. Abrupt withdrawal worsened by non-selective β-blockers (unopposed α1 vasoconstriction).",
+          adverse: "Sedation, dry mouth (xerostomia), bradycardia, orthostatic hypotension, constipation, dizziness.",
+          toxicity: "Bradycardia, hypotension, miosis, respiratory depression, CNS depression (mimics opioid overdose).",
+          antidotes: "Supportive airway care, IV fluids, atropine for symptomatic bradycardia; gradual re-initiation for rebound hypertension."
+        },
+        followUp: [
+          { term: "Autoreceptor", ipa: "/ˌɔː.toʊ.rɪˈsɛp.tər/", pronounce: "aw-toh-rih-SEP-tur", def: "A presynaptic receptor that detects the neuron's own neurotransmitter to inhibit further release." },
+          { term: "Epinephrine", ipa: "/ˌɛp.ɪˈnɛf.rɪn/", pronounce: "eh-pih-NEF-rin", jumpId: "epinephrine", def: "Major sympathetic agonist whose central outflow clonidine suppresses." }
+        ]
+      },
+      {
+        id: "propranolol",
+        name: "Propranolol",
+        category: "ANS / Adrenergic",
+        ipa: "/proʊˈpræn.ə.lɒl/",
+        pronounce: "proh-PRAN-uh-lol",
+        sources: [
+          "Katzung 16e: Sec. I, Ch. 2 (pp. 21, 25, 41) & Sec. II, Ch. 10 (pp. 161–176)",
+          "Goodman & Gilman 14e: Sec. II, Ch. 14"
+        ],
+        what: "The prototype non-selective β-adrenergic receptor antagonist (blocks both β1 and β2 equally) with high lipophilicity and significant CNS penetration.",
+        how: "Competitively antagonizes catecholamines at cardiac β1 receptors (↓HR, ↓contractility, ↓renin release → ↓BP and ↓myocardial O₂ demand) and bronchial/vascular β2 receptors (risk of bronchoconstriction and blunted glycogenolysis).",
+        why: "Gold-standard prototype used for hypertension, angina pectoris, migraine prophylaxis, essential tremor, stage fright/performance anxiety, thyroid storm, and variceal bleeding prophylaxis in cirrhosis.",
+        audience: "Propranolol acts like a calm shield for your heart and hands. It blocks adrenaline so your heart doesn't race, your blood pressure stays lower, and your hands don't shake under stress.",
+        analogy: "Think of Propranolol as a shock absorber on a car—the bumps (stress hormones) are still on the road, but the car (your heart) barely feels them.",
+        curiosity: {
+          hook: "Why is Propranolol strictly avoided in patients with Asthma, and used with caution in Insulin-dependent Diabetes?",
+          why: "Blocking β2 receptors in the lungs removes bronchodilation → severe asthma attack! In diabetes, β-blockade masks tachycardia and tremor (the early warning signs of hypoglycemia) and impairs liver glycogen breakdown.",
+          question: "Which single warning sign of hypoglycemia is NOT masked by Propranolol?",
+          answer: "Sweating (diaphoresis)! Sweat glands are stimulated by cholinergic (muscarinic) sympathetic fibers, not β-adrenergic receptors."
+        },
+        disease: "Hypertension, stable angina, essential tremor, migraine prophylaxis, thyroid storm. Contraindicated in Asthma/severe COPD, decompensated HF, and severe bradycardia.",
+        drugsMatrix: {
+          affecting: "Non-selective β1/β2 antagonist. Undergoes high hepatic first-pass metabolism.",
+          adverse: "Bradycardia, fatigue, bronchospasm (β2), cold extremities, insomnia/vivid dreams, masking of hypoglycemia.",
+          toxicity: "Severe bradycardia, hypotension, heart block, bronchospasm, seizures, hypoglycemia.",
+          antidotes: "IV Glucagon (bypasses β-receptors to raise cAMP directly via glucagon receptors!) plus atropine and high-dose insulin euglycemia therapy if refractory."
+        },
+        followUp: [
+          { term: "Epinephrine", ipa: "/ˌɛp.ɪˈnɛf.rɪn/", pronounce: "eh-pih-NEF-rin", jumpId: "epinephrine", def: "Endogenous agonist blocked competitively by propranolol." },
+          { term: "Glucagon", ipa: "/ˈɡluː.kə.ɡɒn/", pronounce: "GLOO-kuh-gon", def: "Specific antidote for severe β-blocker overdose; increases myocardial cAMP independent of β-receptors." }
+        ]
+      },
+      {
+        id: "pharmacokinetics-adme",
+        name: "Pharmacokinetics (ADME)",
+        category: "Pharmacokinetics",
+        ipa: "/ˌfɑːr.mə.koʊ.kɪˈnɛt.ɪks/",
+        pronounce: "far-muh-koh-kih-NET-iks",
+        sources: [
+          "Katzung 16e: Sec. I, Ch. 1 (pp. 8–11) & Ch. 3 (pp. 42–56)",
+          "Goodman & Gilman 14e: Sec. I, Ch. 2 (Pharmacokinetics)"
+        ],
+        what: "The quantitative study of what the BODY does to a drug over time, summarized by four core processes: **A**bsorption, **D**istribution, **M**etabolism, and **E**xcretion.",
+        how: "Governs drug movement across lipid membranes via passive diffusion (Fick's Law: flux proportional to concentration gradient × area × permeability / thickness). Weak acids/bases follow the **Henderson-Hasselbalch equation**: non-ionized (lipid-soluble) forms cross membranes readily, while ionized forms are trapped ('ion trapping').",
+        why: "Determines the route of administration, onset of action, dosing interval, need for loading doses, and safe adjustments in renal or hepatic impairment.",
+        audience: "If pharmacology is a conversation between a drug and your body, pharmacokinetics is your body's side of the story: how the drug gets in, where it travels, how the liver transforms it, and how the kidneys escort it out.",
+        analogy: "Think of ADME like hosting a house guest: Absorption = letting them in the front door; Distribution = which rooms they visit; Metabolism = feeding/changing them in the kitchen (liver); Excretion = walking them out the back door (kidneys).",
+        curiosity: {
+          hook: "How can ER doctors use baking soda (sodium bicarbonate) to speed up the excretion of an aspirin (weak acid) overdose?",
+          why: "Alkalinizing the urine increases the ionized (charged) fraction of salicylic acid (weak acid). Charged molecules CANNOT be reabsorbed across renal tubular membranes—a lifesaving trick called **ion trapping**!",
+          question: "Which rule describes why weak acids are best absorbed in acidic environments?",
+          answer: "'Like dissolves/absorbs in like': weak acids stay uncharged (non-ionized, lipid-soluble) in acidic fluid (low pH), allowing them to cross lipid membranes easily."
+        },
+        disease: "Heart failure (reduces hepatic/renal perfusion), cirrhosis (impairs metabolism & lowers albumin), chronic kidney disease (reduces excretion → drug accumulation).",
+        drugsMatrix: {
+          affecting: "Oral bioavailability altered by food, antacids, gastric pH, and CYP3A4 first-pass metabolism.",
+          adverse: "Accumulation toxicity when renal/hepatic clearance drops without dose reduction.",
+          toxicity: "Salicylate/phenobarbital overdose managed with urinary alkalinization (NaHCO₃) via ion trapping.",
+          antidotes: "Activated charcoal (reduces absorption), hemodialysis (enhances excretion for low-Vd, water-soluble drugs)."
+        },
+        followUp: [
+          { term: "Volume of Distribution (Vd)", ipa: "/ˈvɒl.juːm əv ˌdɪs.trɪˈbjuː.ʃən/", pronounce: "VOL-yoom uv dis-trih-BYOO-shun", jumpId: "volume-of-distribution", def: "Apparent fluid volume needed to contain the total amount of drug in the body." },
+          { term: "Clearance (CL) & Half-Life (t1/2)", ipa: "/ˈklɪər.əns/", pronounce: "KLEER-uns", jumpId: "clearance-halflife", def: "Governs rate of drug elimination and time to steady state." }
+        ]
+      },
+      {
+        id: "volume-of-distribution",
+        name: "Volume of Distribution (Vd)",
+        category: "Pharmacokinetics",
+        ipa: "/ˈvɒl.juːm əv ˌdɪs.trɪˈbjuː.ʃən/",
+        pronounce: "VOL-yoom uv dis-trih-BYOO-shun",
+        sources: [
+          "Katzung 16e: Sec. I, Ch. 3 (pp. 43–44, 53, 55, Table 3-2)",
+          "Goodman & Gilman 14e: Sec. I, Ch. 2"
+        ],
+        what: "A theoretical (apparent) volume that relates the total amount of drug in the body to its measured concentration in plasma: **Vd = Amount of Drug in Body / Plasma Concentration (C)**.",
+        how: "Reflects drug partitioning between blood and tissues. Reference compartments for a 70 kg adult: Plasma ≈ **3 L** (e.g., heparin, warfarin — heavily protein-bound), Extracellular fluid ≈ **14 L**, Total body water ≈ **42 L**. Very lipophilic or tissue-bound drugs (e.g., digoxin, chloroquine) can have a Vd of **hundreds to thousands of liters**.",
+        why: "Essential for calculating a **Loading Dose**: `Loading Dose = Vd × Target Concentration (TC)`. Tells you whether hemodialysis will work (only useful for LOW Vd drugs staying in plasma!).",
+        audience: "Vd measures how 'scattered' a drug is in your body. If a drug stays tightly inside the bloodstream, Vd is small. If it hides deeply inside body fat and muscles, Vd looks huge.",
+        analogy: "Imagine pouring one packet of dye into a cup (high concentration, small Vd) versus a swimming pool (tiny concentration in any sample, huge apparent Vd). The cup represents plasma-bound drugs; the pool represents tissue-bound drugs.",
+        curiosity: {
+          hook: "How can a single human body have a Volume of Distribution of 500 liters for digoxin when we only contain ~42 liters of water?",
+          why: "Because Vd is an *apparent* calculation, not a real physical tank! Since digoxin binds tightly to skeletal muscle and heart tissue, very little stays in the plasma sample (tiny denominator), making the calculated ratio Vd = Amount / C appear enormous.",
+          question: "Would hemodialysis effectively remove a drug with a Vd of 700 L?",
+          answer: "No! Almost the entire drug is hidden inside tissues outside the bloodstream, so filtering the blood removes less than 1% of the total body burden."
+        },
+        disease: "Hypoalbuminemia (nephrotic syndrome, cirrhosis) raises free fraction of acidic drugs; edema/ascites increases Vd of hydrophilic drugs.",
+        drugsMatrix: {
+          affecting: "Low Vd: Warfarin, Heparin, Aspirin. High Vd: Digoxin, Amiodarone, Chloroquine, Tricyclic Antidepressants.",
+          adverse: "Protein-binding displacement interactions can temporarily increase free active drug levels.",
+          toxicity: "High-Vd lipophilic drugs persist in tissue stores long after exposure ends.",
+          antidotes: "Hemodialysis is reserved for low-Vd, low-protein-binding toxins (e.g., lithium, methanol, ethylene glycol, salicylates)."
+        },
+        followUp: [
+          { term: "Pharmacokinetics (ADME)", ipa: "/ˌfɑːr.mə.koʊ.kɪˈnɛt.ɪks/", pronounce: "far-muh-koh-kih-NET-iks", jumpId: "pharmacokinetics-adme", def: "Broader umbrella of absorption, distribution, metabolism, and excretion." },
+          { term: "Clearance (CL) & Half-Life (t1/2)", ipa: "/ˈklɪər.əns/", pronounce: "KLEER-uns", jumpId: "clearance-halflife", def: "Combines with Vd to calculate half-life: t1/2 = (0.7 × Vd) / CL." }
+        ]
+      },
+      {
+        id: "clearance-halflife",
+        name: "Clearance (CL) & Half-Life (t1/2)",
+        category: "Pharmacokinetics",
+        ipa: "/ˈklɪər.əns/ • /hæf laɪf/",
+        pronounce: "KLEER-uns • haf-lyfe",
+        sources: [
+          "Katzung 16e: Sec. I, Ch. 3 (pp. 43–48)",
+          "Goodman & Gilman 14e: Sec. I, Ch. 2"
+        ],
+        what: "**Clearance (CL)** is the volume of plasma completely cleared of drug per unit time (e.g., L/hr). **Half-life (t1/2)** is the time required for the plasma drug concentration to decrease by 50%.",
+        how: "In **first-order elimination** (most drugs), a constant *fraction* is eliminated per unit time, so `t1/2 = (0.7 × Vd) / CL`. Steady state is achieved after **4 to 5 half-lives** (94–97% complete). In **zero-order / capacity-limited elimination** (ethanol, phenytoin, high-dose aspirin), enzymes saturate and a constant *amount* is removed per hour.",
+        why: "Determines the **Maintenance Dose** (`MD = CL × Target Concentration`) and dictates how long you must wait to evaluate steady-state drug levels or washout a drug before switching medications.",
+        audience: "Clearance is the speed of your body's cleanup crew; Half-life is the countdown clock showing how long it takes for half the drug to leave. It takes about 4 to 5 half-lives for a daily pill to reach a steady, predictable level in your blood.",
+        analogy: "Think of draining a bathtub. First-order elimination is like a normal drain (more water = faster draining by pressure). Zero-order elimination is like a tiny bucket bailing out exactly 1 cup per minute no matter how full the tub is.",
+        curiosity: {
+          hook: "If you double the dose of a drug with first-order elimination, does it take longer to reach steady state?",
+          why: "NO! Time to steady state depends **solely on half-life (4–5 × t1/2)**, NOT on the dose size. Doubling the dose simply doubles the final steady-state height reached at the exact same time.",
+          question: "What percentage of a drug remains in the body after 4 half-lives following a single IV dose?",
+          answer: "6.25% (100% → 50% → 25% → 12.5% → 6.25%). Therefore, 93.75% has been eliminated!"
+        },
+        disease: "Renal failure (decreases CL → prolongs t1/2 → must lower maintenance dose or extend interval). Liver cirrhosis (reduces hepatic CL).",
+        drugsMatrix: {
+          affecting: "Zero-order (PEA mnemonic): Phenytoin, Ethanol, Aspirin (high dose).",
+          adverse: "Subtherapeutic lag if long t1/2 drug is started without a loading dose (e.g., amiodarone).",
+          toxicity: "Small dose increases in zero-order drugs cause disproportionate, dangerous spikes in plasma levels.",
+          antidotes: "Supportive monitoring and therapeutic drug monitoring (TDM) for narrow therapeutic index drugs (warfarin, digoxin, vancomycin, phenytoin)."
+        },
+        followUp: [
+          { term: "Volume of Distribution (Vd)", ipa: "/ˈvɒl.juːm əv ˌdɪs.trɪˈbjuː.ʃən/", pronounce: "VOL-yoom uv dis-trih-BYOO-shun", jumpId: "volume-of-distribution", def: "Directly proportional to half-life in the equation t1/2 = (0.7 × Vd) / CL." },
+          { term: "Drug Biotransformation (CYP3A4)", ipa: "/ˌbaɪ.oʊˌtræns.fərˈmeɪ.ʃən/", pronounce: "bye-oh-trans-fur-MAY-shun", jumpId: "drug-biotransformation", def: "Hepatic enzymatic step that drives metabolic clearance." }
+        ]
+      },
+      {
+        id: "drug-biotransformation",
+        name: "Drug Biotransformation (CYP450 / CYP3A4)",
+        category: "Pharmacokinetics",
+        ipa: "/ˌbaɪ.oʊˌtræns.fərˈmeɪ.ʃən/",
+        pronounce: "bye-oh-trans-fur-MAY-shun",
+        sources: [
+          "Katzung 16e: Sec. I, Ch. 4 (pp. 57–60)",
+          "Goodman & Gilman 14e: Sec. I, Ch. 6 (Drug Metabolism)"
+        ],
+        what: "The hepatic enzymatic conversion of lipophilic drugs into more polar (water-soluble) metabolites so they can be excreted by the kidneys. **CYP3A4** is the single most abundant enzyme, metabolizing **>50% of all prescription drugs**.",
+        how: "Divided into **Phase I** (functionalization: oxidation, reduction, hydrolysis via cytochrome P450 enzymes—adds/exposes polar groups like -OH) and **Phase II** (conjugation: glucuronidation, sulfation, acetylation—attaches large polar molecules). Note: elderly patients often lose Phase I capacity before Phase II (mnemonic: *Geriatrics lose Phase I*).",
+        why: "Core cause of drug-drug interactions! **CYP Inducers** (rifampin, carbamazepine, phenytoin, St. John's Wort) speed up metabolism → subtherapeutic levels. **CYP Inhibitors** (grapefruit juice, ketoconazole, ritonavir, erythromycin) slow metabolism → toxicity.",
+        audience: "Your liver is a chemical recycling plant. It takes greasy, fat-soluble drugs that your kidneys can't flush out, attaches water-loving tags to them, and turns them into soap-like waste that washes right out in the urine.",
+        analogy: "Think of CYP450 enzymes as a busy airport security line. Inducers open 5 extra lanes (passengers zoom through too fast). Inhibitors shut down lanes (passengers pile up dangerously outside).",
+        curiosity: {
+          hook: "Why can drinking a single glass of grapefruit juice cause dangerous muscle breakdown (rhabdomyolysis) in someone taking simvastatin?",
+          why: "Grapefruit juice contains furanocoumarins that irreversibly inhibit intestinal **CYP3A4**, blocking first-pass breakdown of simvastatin. This floods the bloodstream with toxic statin levels.",
+          question: "Which drug interaction is faster in onset: CYP inhibition or CYP induction?",
+          answer: "CYP **inhibition** is rapid (hours to 1–2 days) because it directly blocks existing enzymes. CYP **induction** takes days to weeks because the liver must synthesize brand-new enzyme proteins."
+        },
+        disease: "Acetaminophen hepatotoxicity (overwhelms Phase II glucuronidation/sulfation → excess toxic Phase I metabolite NAPQI depletes glutathione).",
+        drugsMatrix: {
+          affecting: "Inducers (CRAP GPS): Carbamazepine, Rifampin, Alcohol (chronic), Phenytoin, Griseofulvin, Phenobarbital, St. John's Wort. Inhibitors (SICKFACES.COM): Sodium valproate, Isoniazid, Cimetidine, Ketoconazole, Fluconazole, Alcohol (acute), Ciprofloxacin, Erythromycin, Sulfonamides, Grapefruit juice.",
+          adverse: "Treatment failure (inducers) or severe toxicity/bleeding (inhibitors).",
+          toxicity: "Acetaminophen overdose → acute hepatic necrosis via NAPQI.",
+          antidotes: "N-acetylcysteine (NAC) replenishes hepatic glutathione stores to neutralize NAPQI in acetaminophen toxicity."
+        },
+        followUp: [
+          { term: "Clearance (CL) & Half-Life (t1/2)", ipa: "/ˈklɪər.əns/", pronounce: "KLEER-uns", jumpId: "clearance-halflife", def: "Directly affected by CYP induction (↑CL) and inhibition (↓CL)." },
+          { term: "First-Pass Effect", ipa: "/fɜːrst pæs ɪˈfɛkt/", pronounce: "furst pas ih-FEKT", def: "Hepatic/intestinal metabolism of an oral drug before it reaches systemic circulation." }
+        ]
+      },
+      {
+        id: "pharmacodynamics",
+        name: "Pharmacodynamics (Agonists & Antagonists)",
+        category: "Pharmacodynamics",
+        ipa: "/ˌfɑːr.mə.koʊ.daɪˈnæm.ɪks/",
+        pronounce: "far-muh-koh-dye-NAM-iks",
+        sources: [
+          "Katzung 16e: Sec. I, Ch. 1 (pp. 5–7) & Ch. 2 (pp. 21–41)",
+          "Goodman & Gilman 14e: Sec. I, Ch. 3 (Pharmacodynamics)"
+        ],
+        what: "The study of what a DRUG does to the BODY: receptor binding, signal transduction, concentration-effect curves, **potency** (EC50) vs. **maximal efficacy** (Emax), and receptor equilibrium (inactive **Ri** vs. active **Ra**).",
+        how: "Full **Agonists** stabilize Ra for 100% Emax. **Partial Agonists** bind the same site but produce submaximal Emax (and act as functional antagonists in the presence of a full agonist). **Inverse Agonists** stabilize Ri, reducing constitutive (basal) activity. **Competitive Antagonists** shift the dose-response curve RIGHT (↓potency, same Emax). **Irreversible Antagonists** bind covalently, lowering Emax.",
+        why: "Prevents common clinical misconceptions—e.g., higher potency does NOT mean a drug is better or stronger! Efficacy (ceiling effect / Emax) determines clinical effectiveness (morphine vs. ibuprofen).",
+        audience: "Pharmacodynamics is the lock-and-key language of medicine. A full agonist turns the lock all the way; a partial agonist turns it halfway; a competitive antagonist jams the keyhole so the real key can't fit; an irreversible antagonist breaks the lock off completely.",
+        analogy: "Think of a dimmer switch with a little night-light glow (constitutive activity). Full agonist = 100% bright. Partial agonist = 50% dim. Competitive antagonist = tape over the switch (keeps it where it is). Inverse agonist = flips it all the way to pitch black.",
+        curiosity: {
+          hook: "Why does giving a partial agonist like Buprenorphine to a patient with full-agonist Morphine in their system sometimes trigger acute opioid withdrawal?",
+          why: "Buprenorphine has *higher affinity* for μ-opioid receptors than morphine, so it kicks morphine off the receptors—but because it has lower intrinsic efficacy (partial agonist), total opioid signaling suddenly drops!",
+          question: "On a graded dose-response curve, which metric tells you the ceiling of clinical effectiveness: EC50 (potency) or Emax (efficacy)?",
+          answer: "**Emax (efficacy)**! Potency (EC50) only tells you how *much* drug (mg) is needed to get half the effect—not how strong the maximum effect can be."
+        },
+        disease: "Tachyphylaxis / receptor desensitization (e.g., continuous nitroglycerin infusions lose effect quickly without a daily nitrate-free interval). Spare receptors allow full Emax even when only a fraction of receptors are occupied.",
+        drugsMatrix: {
+          affecting: "Competitive Antagonist: Propranolol, Atropine, Naloxone. Irreversible Antagonist: Phenoxybenzamine, Aspirin (COX). Partial Agonist: Buprenorphine, Pindolol, Varenicline.",
+          adverse: "Receptor downregulation/tachyphylaxis with chronic agonists; receptor upregulation/rebound hypersensitivity upon abrupt antagonist withdrawal.",
+          toxicity: "High-potency full agonists (e.g., fentanyl) carry steep dose-response curves and narrow margins of safety.",
+          antidotes: "High-dose competitive antagonists (e.g., naloxone for opioids, flumazenil for benzodiazepines) outcompete the toxin at the receptor."
+        },
+        followUp: [
+          { term: "Therapeutic Index (TI)", ipa: "/ˌθɛr.əˈpjuː.tɪk ˈɪn.dɛks/", pronounce: "ther-uh-PYOO-tik IN-deks", def: "Ratio of TD50 (toxic dose) to ED50 (effective dose); measures a drug's margin of safety." },
+          { term: "Tachyphylaxis", ipa: "/ˌtæk.ɪ.fɪˈlæk.sɪs/", pronounce: "tak-ih-fih-LAK-sis", def: "Rapidly diminishing response to successive doses of a drug, rendering it less effective." }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT (localStorage backed)
+    // =========================================================================
+    let state = {
+      selectedId: "acetylcholine",
+      selectedCategory: "All",
+      customTerms: [],
+      bookmarks: [],
+      mastered: [],
+      darkMode: false,
+      apiKey: "",
+      curiosityStep: { 1: true, 2: false, 3: false }
+    };
+
+    function loadState() {
+      try {
+        const savedCustom = localStorage.getItem("pharmacodex_custom_terms");
+        if (savedCustom) state.customTerms = JSON.parse(savedCustom);
+        const savedBookmarks = localStorage.getItem("pharmacodex_bookmarks");
+        if (savedBookmarks) state.bookmarks = JSON.parse(savedBookmarks);
+        const savedMastered = localStorage.getItem("pharmacodex_mastered");
+        if (savedMastered) state.mastered = JSON.parse(savedMastered);
+        const savedDark = localStorage.getItem("pharmacodex_dark_mode");
+        if (savedDark === "true") {
+          state.darkMode = true;
+          document.documentElement.classList.add("dark");
+        }
+        const savedKey = localStorage.getItem("pharmacodex_gemini_key");
+        if (savedKey) state.apiKey = savedKey;
+      } catch (e) {
+        console.warn("Could not load localStorage state:", e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem("pharmacodex_custom_terms", JSON.stringify(state.customTerms));
+        localStorage.setItem("pharmacodex_bookmarks", JSON.stringify(state.bookmarks));
+        localStorage.setItem("pharmacodex_mastered", JSON.stringify(state.mastered));
+        localStorage.setItem("pharmacodex_dark_mode", state.darkMode ? "true" : "false");
+        localStorage.setItem("pharmacodex_gemini_key", state.apiKey || "");
+      } catch (e) {
+        console.warn("Could not save localStorage state:", e);
+      }
+    }
+
+    function getAllTerms() {
+      return [...CORE_TERMS, ...state.customTerms];
+    }
+
+    // =========================================================================
+    // 4. UI UTILITIES: Toast, Speech Synthesis, Dark Mode, Sidebar
+    // =========================================================================
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      document.getElementById("toastMessage").textContent = msg;
+      el.classList.remove("opacity-0", "translate-y-4", "pointer-events-none");
+      setTimeout(() => {
+        el.classList.add("opacity-0", "translate-y-4", "pointer-events-none");
+      }, 2600);
+    }
+
+    function speakTerm(text) {
+      if (!("speechSynthesis" in window)) {
+        showToast("Speech synthesis not supported in this browser.");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text.replace(/\(.*?\)/g, "").trim());
+      utterance.lang = "en-US";
+      utterance.rate = 0.88;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function toggleDarkMode() {
+      state.darkMode = !state.darkMode;
+      document.documentElement.classList.toggle("dark", state.darkMode);
+      saveState();
+    }
+
+    function toggleSidebar(open) {
+      const sb = document.getElementById("sidebar");
+      const bd = document.getElementById("sidebarBackdrop");
+      if (open) {
+        sb.classList.remove("-translate-x-full");
+        bd.classList.remove("hidden");
+      } else {
+        sb.classList.add("-translate-x-full");
+        bd.classList.add("hidden");
+      }
+    }
+
+    function toggleBookmark(id) {
+      if (state.bookmarks.includes(id)) {
+        state.bookmarks = state.bookmarks.filter(x => x !== id);
+        showToast("Bookmark removed");
+      } else {
+        state.bookmarks.push(id);
+        showToast("Bookmarked for quick review ★");
+      }
+      saveState();
+      renderSidebarList();
+      renderActiveTerm();
+    }
+
+    function toggleMastered(id) {
+      if (state.mastered.includes(id)) {
+        state.mastered = state.mastered.filter(x => x !== id);
+        showToast("Marked as in-progress");
+      } else {
+        state.mastered.push(id);
+        showToast("Marked as Mastered! 🎉");
+      }
+      saveState();
+      renderSidebarList();
+      renderActiveTerm();
+    }
+
+    // =========================================================================
+    // 5. RENDERING: Category Pills & Sidebar Term List
+    // =========================================================================
+    function renderCategoryPills() {
+      const container = document.getElementById("categoryPills");
+      container.innerHTML = CATEGORIES.map(cat => {
+        const active = state.selectedCategory === cat;
+        return `
+          <button
+            onclick="selectCategory('${cat.replace(/'/g, "\\'")}')"
+            class="shrink-0 px-3 py-1 rounded-full text-xs font-medium transition-all ${
+              active
+                ? "bg-teal text-white shadow-xs"
+                : "bg-paper dark:bg-dark-bg text-ink-muted dark:text-dark-muted border border-border dark:border-dark-border hover:border-teal"
+            }"
+          >${cat}</button>
+        `;
+      }).join("");
+    }
+
+    function selectCategory(cat) {
+      state.selectedCategory = cat;
+      renderCategoryPills();
+      renderSidebarList();
+    }
+
+    function renderSidebarList() {
+      const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+      const all = getAllTerms();
+      const filtered = all.filter(t => {
+        const matchesCat = state.selectedCategory === "All" || t.category === state.selectedCategory;
+        if (!matchesCat) return false;
+        if (!q) return true;
+        return (
+          t.name.toLowerCase().includes(q) ||
+          t.category.toLowerCase().includes(q) ||
+          (t.what && t.what.toLowerCase().includes(q)) ||
+          (t.disease && t.disease.toLowerCase().includes(q)) ||
+          (t.drugsMatrix && t.drugsMatrix.affecting && t.drugsMatrix.affecting.toLowerCase().includes(q))
+        );
+      });
+
+      document.getElementById("termCountLabel").textContent = `${filtered.length} term${filtered.length === 1 ? "" : "s"}`;
+      document.getElementById("masteredCountLabel").innerHTML = `<span class="w-2 h-2 rounded-full bg-teal"></span> ${state.mastered.length} mastered`;
+      document.getElementById("bookmarkCountLabel").innerHTML = `<span class="w-2 h-2 rounded-full bg-amber"></span> ${state.bookmarks.length} saved`;
+
+      const listEl = document.getElementById("termList");
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="p-6 text-center text-sm text-ink-muted dark:text-dark-muted">No terms match your search. Try adding a custom term!</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(t => {
+        const isActive = t.id === state.selectedId;
+        const isBookmarked = state.bookmarks.includes(t.id);
+        const isMastered = state.mastered.includes(t.id);
+        const dotColor = CATEGORY_COLORS[t.category] || "bg-slate-400";
+        return `
+          <button
+            onclick="selectTerm('${t.id}')"
+            class="w-full text-left px-4 py-3.5 transition-colors hover:bg-paper/80 dark:hover:bg-dark-bg/60 ${isActive ? "term-active" : ""}"
+          >
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2 h-2 rounded-full shrink-0 ${dotColor}"></span>
+                <span class="font-semibold text-sm truncate">${t.name}</span>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                ${isBookmarked ? '<span title="Bookmarked" class="text-amber text-xs">★</span>' : ''}
+                ${isMastered ? '<span title="Mastered" class="text-teal dark:text-[#5EC4C4] text-xs font-bold">✓</span>' : ''}
+              </div>
+            </div>
+            <div class="pl-4 mt-0.5 flex items-center justify-between gap-2">
+              <span class="text-[11px] text-ink-muted dark:text-dark-muted truncate font-mono">${t.pronounce || t.ipa || t.category}</span>
+            </div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectTerm(id) {
+      state.selectedId = id;
+      state.curiosityStep = { 1: true, 2: false, 3: false };
+      renderSidebarList();
+      renderActiveTerm();
+      document.getElementById("readingCanvas").scrollTo({ top: 0, behavior: "smooth" });
+      if (window.innerWidth < 1024) toggleSidebar(false);
+    }
+
+    // =========================================================================
+    // 6. RENDERING: Right Reading Canvas (9-Section Structured Dashboard)
+    // =========================================================================
+    function formatText(str) {
+      if (!str) return "";
+      return str.replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-ink dark:text-white">$1</strong>');
+    }
+
+    function renderActiveTerm() {
+      const term = getAllTerms().find(t => t.id === state.selectedId) || CORE_TERMS[0];
+      document.getElementById("breadcrumbCategory").textContent = term.category;
+      const isBookmarked = state.bookmarks.includes(term.id);
+      const isMastered = state.mastered.includes(term.id);
+
+      const sourcesHtml = (term.sources || []).map(src => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-soft dark:bg-amber/15 border border-amber/25 text-[11px] font-medium text-amber dark:text-amber-300">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          ${src}
+        </span>
+      `).join("");
+
+      const followUpHtml = (term.followUp || []).map((f, idx) => `
+        <div class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-paper-card dark:bg-dark-card border border-border dark:border-dark-border hover:border-teal transition-all shadow-2xs">
+          <button onclick="handleFollowUpClick('${(f.jumpId || "").replace(/'/g, "\\'")}', ${idx})" class="text-left">
+            <div class="text-xs font-semibold text-teal dark:text-[#5EC4C4] hover:underline">${f.term}</div>
+            <div class="text-[10px] text-ink-muted dark:text-dark-muted font-mono">${f.pronounce || f.ipa || ""}</div>
+          </button>
+          <button onclick="speakTerm('${f.term.replace(/'/g, "\\'")}')" title="Pronounce ${f.term}" class="p-1.5 rounded-lg bg-teal-light/70 dark:bg-teal/20 text-teal dark:text-[#6AD1D1] hover:bg-teal hover:text-white transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          </button>
+        </div>
+      `).join("");
+
+      const c = term.curiosity || {
+        hook: `How does ${term.name} impact clinical nursing assessment?`,
+        why: `Its mechanism directly modulates physiological homeostasis—understanding it helps predict both therapeutic outcomes and adverse reactions.`,
+        question: `What is the primary clinical takeaway for ${term.name}?`,
+        answer: `Review the What/How/Why cards and the textbook reference links below to solidify active recall.`
+      };
+
+      document.getElementById("readingCanvas").innerHTML = `
+        <article class="max-w-5xl mx-auto space-y-6 pb-16 fade-in">
+
+          <!-- 1. HERO HEADER -->
+          <section class="bg-paper-card dark:bg-dark-card rounded-2xl border border-border dark:border-dark-border p-6 sm:p-8 shadow-xs">
+            <div class="flex flex-wrap items-start justify-between gap-4">
+              <div class="space-y-2 min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-teal-light text-teal dark:bg-teal/25 dark:text-[#6AD1D1]">${term.category}</span>
+                  ${term.custom ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-200 dark:bg-slate-700">Custom Entry</span>' : ''}
+                </div>
+                <h1 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-ink dark:text-dark-ink">${term.name}</h1>
+
+                <!-- Phonetic Pronunciation + Pronounce Button -->
+                <div class="flex flex-wrap items-center gap-3 pt-1">
+                  <span class="text-sm font-mono text-ink-muted dark:text-dark-muted">${term.ipa || ""} ${term.pronounce ? `• <span class="font-sans font-medium text-ink dark:text-dark-ink">${term.pronounce}</span>` : ""}</span>
+                  <button onclick="speakTerm('${term.name.replace(/'/g, "\\'")}')" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal text-white text-xs font-semibold hover:bg-teal-dark transition-colors shadow-xs active:scale-95">
+                    <span>🔊</span> Pronounce
+                  </button>
+                </div>
+              </div>
+
+              <!-- Quick Bookmark / Mastered Toggles -->
+              <div class="flex items-center gap-2 no-print">
+                <button onclick="toggleBookmark('${term.id}')" class="px-3.5 py-2 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-all ${
+                  isBookmarked
+                    ? "bg-amber-light border-amber/40 text-amber dark:bg-amber/20 dark:text-amber-300"
+                    : "bg-paper dark:bg-dark-bg border-border dark:border-dark-border hover:border-amber"
+                }">
+                  ${isBookmarked ? "★ Bookmarked" : "☆ Bookmark"}
+                </button>
+                <button onclick="toggleMastered('${term.id}')" class="px-3.5 py-2 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-all ${
+                  isMastered
+                    ? "bg-teal-light border-teal/40 text-teal dark:bg-teal/25 dark:text-[#6AD1D1]"
+                    : "bg-paper dark:bg-dark-bg border-border dark:border-dark-border hover:border-teal"
+                }">
+                  ${isMastered ? "✓ Mastered" : "○ Mark Mastered"}
+                </button>
+              </div>
+            </div>
+
+            <!-- Exact Textbook Source Badges -->
+            ${sourcesHtml ? `<div class="mt-5 pt-4 border-t border-border/70 dark:border-dark-border/70 flex flex-wrap gap-2">${sourcesHtml}</div>` : ""}
+          </section>
+
+          <!-- 2. THE WHAT • HOW • WHY GRID -->
+          <section class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+            <div class="bg-paper-card dark:bg-dark-card rounded-2xl border border-border dark:border-dark-border p-5 sm:p-6 shadow-xs flex flex-col">
+              <div class="text-[11px] font-bold uppercase tracking-widest text-teal dark:text-[#5EC4C4] mb-2">What It Is</div>
+              <p class="text-sm leading-relaxed text-ink/90 dark:text-dark-ink/90">${formatText(term.what)}</p>
+            </div>
+            <div class="bg-paper-card dark:bg-dark-card rounded-2xl border border-border dark:border-dark-border p-5 sm:p-6 shadow-xs flex flex-col">
+              <div class="text-[11px] font-bold uppercase tracking-widest text-teal dark:text-[#5EC4C4] mb-2">How It Works (MOA / PK)</div>
+              <p class="text-sm leading-relaxed text-ink/90 dark:text-dark-ink/90">${formatText(term.how)}</p>
+            </div>
+            <div class="bg-paper-card dark:bg-dark-card rounded-2xl border border-border dark:border-dark-border p-5 sm:p-6 shadow-xs flex flex-col">
+              <div class="text-[11px] font-bold uppercase tracking-widest text-teal dark:text-[#5EC4C4] mb-2">Why It Matters</div>
+              <p class="text-sm leading-relaxed text-ink/90 dark:text-dark-ink/90">${formatText(term.why)}</p>
+            </div>
+          </section>
+
+          <!-- 3 & 4. EXPLAIN TO AN AUDIENCE + EVERYDAY ANALOGY -->
+          <section class="grid grid-cols-1 lg:grid-cols-5 gap-4 sm:gap-5">
+            <div class="lg:col-span-3 bg-teal-light/60 dark:bg-teal/15 rounded-2xl border border-teal/20 p-6">
+              <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-teal dark:text-[#6AD1D1] mb-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                Explain It to an Audience
+              </div>
+              <p class="font-serif text-[17px] leading-relaxed italic text-ink dark:text-dark-ink">"${formatText(term.audience)}"</p>
+            </div>
+            <div class="lg:col-span-2 bg-amber-soft dark:bg-amber/10 rounded-2xl border border-amber/25 p-6">
+              <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber mb-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                Everyday Analogy
+              </div>
+              <p class="text-sm leading-relaxed text-ink/90 dark:text-dark-ink/90">${formatText(term.analogy)}</p>
+            </div>
+          </section>
+
+          <!-- 5. THE CURIOSITY CYCLE (Active Recall Engine) -->
+          <section class="bg-paper-card dark:bg-dark-card rounded-2xl border border-amber/40 dark:border-amber/30 overflow-hidden shadow-xs">
+            <div class="px-6 py-4 bg-amber-soft/70 dark:bg-amber/10 border-b border-amber/20 flex items-center justify-between">
+              <div>
+                <h2 class="font-serif text-xl font-bold text-ink dark:text-dark-ink">The Curiosity Cycle</h2>
+                <p class="text-xs text-ink-muted dark:text-dark-muted">Interactive 3-step active recall memory loop</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-amber text-white text-[10px] font-bold uppercase tracking-wider">Active Recall</span>
+            </div>
+            <div class="divide-y divide-border dark:divide-dark-border">
+              <!-- Step 1 -->
+              <div class="p-5 sm:p-6">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-amber mb-1">Step 1 • Wonder / Hook Question</div>
+                <p class="text-sm sm:text-base font-medium leading-relaxed">${formatText(c.hook)}</p>
+              </div>
+              <!-- Step 2 -->
+              <div class="p-5 sm:p-6">
+                <button onclick="toggleCuriosity(2)" class="w-full flex items-center justify-between text-left group">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-teal dark:text-[#5EC4C4]">Step 2 • Click to Reveal: Why does this happen?</span>
+                  <span class="text-xs font-semibold text-teal dark:text-[#5EC4C4] group-hover:underline">${state.curiosityStep[2] ? "Hide" : "Reveal"}</span>
+                </button>
+                <div class="${state.curiosityStep[2] ? "mt-3 block fade-in" : "hidden"} text-sm leading-relaxed text-ink/90 dark:text-dark-ink/90 bg-paper dark:bg-dark-bg p-4 rounded-xl border border-border dark:border-dark-border">
+                  ${formatText(c.why)}
+                </div>
+              </div>
+              <!-- Step 3 -->
+              <div class="p-5 sm:p-6">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Step 3 • Check Yourself: Mini Clinical Recall</div>
+                <p class="text-sm font-medium mb-3">${formatText(c.question)}</p>
+                <button onclick="toggleCuriosity(3)" class="px-3.5 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs font-semibold hover:opacity-90 transition-opacity">
+                  ${state.curiosityStep[3] ? "Hide Answer & Rationale" : "Show Answer & Rationale"}
+                </button>
+                <div class="${state.curiosityStep[3] ? "mt-3 block fade-in" : "hidden"} text-sm leading-relaxed bg-indigo-50/50 dark:bg-indigo-950/30 p-4 rounded-xl border border-indigo-100 dark:border-indigo-900">
+                  ${formatText(c.answer)}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 6. DISEASE & PATHOPHYSIOLOGY CONNECTION -->
+          <section class="bg-paper-card dark:bg-dark-card rounded-2xl border border-border dark:border-dark-border p-6 shadow-xs">
+            <h2 class="font-serif text-xl font-bold mb-2">Disease & Pathophysiology Connection</h2>
+            <p class="text-sm leading-relaxed text-ink/90 dark:text-dark-ink/90">${formatText(term.disease)}</p>
+          </section>
+
+          <!-- 7. DRUGS • ADVERSE EFFECTS • TOXICITY • ANTIDOTES MATRIX -->
+          <section class="bg-paper-card dark:bg-dark-card rounded-2xl border border-border dark:border-dark-border p-6 shadow-xs">
+            <h2 class="font-serif text-xl font-bold mb-4">Drugs • Adverse Effects • Toxicity • Counter-Effects</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 rounded-xl bg-paper dark:bg-dark-bg border border-border dark:border-dark-border">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-teal dark:text-[#5EC4C4] mb-1.5">Drugs Affecting It</div>
+                <p class="text-sm leading-relaxed">${formatText(term.drugsMatrix?.affecting || "—")}</p>
+              </div>
+              <div class="p-4 rounded-xl bg-paper dark:bg-dark-bg border border-border dark:border-dark-border">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-amber mb-1.5">Adverse Effects</div>
+                <p class="text-sm leading-relaxed">${formatText(term.drugsMatrix?.adverse || "—")}</p>
+              </div>
+              <div class="p-4 rounded-xl bg-rose-50/60 dark:bg-rose-950/20 border border-rose-200/70 dark:border-rose-900/50">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-400 mb-1.5">Toxicity Syndrome</div>
+                <p class="text-sm leading-relaxed">${formatText(term.drugsMatrix?.toxicity || "—")}</p>
+              </div>
+              <div class="p-4 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200/70 dark:border-emerald-900/50">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-1.5">Counter-Effects (Antidotes)</div>
+                <p class="text-sm leading-relaxed">${formatText(term.drugsMatrix?.antidotes || "—")}</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- 8. FOLLOW-UP TERMS & PROPER PRONUNCIATION -->
+          ${followUpHtml ? `
+          <section class="bg-paper-card dark:bg-dark-card rounded-2xl border border-border dark:border-dark-border p-6 shadow-xs">
+            <h2 class="font-serif text-xl font-bold mb-1">Follow-Up Terms & Proper Pronunciation</h2>
+            <p class="text-xs text-ink-muted dark:text-dark-muted mb-4">Click any chip to jump to its full entry or view a quick clarification popover.</p>
+            <div class="flex flex-wrap gap-3">${followUpHtml}</div>
+          </section>
+          ` : ""}
+
+          <!-- 9. APA 7th EDITION REFERENCES & DIRECT BOOK LINKS -->
+          <footer class="bg-paper-card dark:bg-dark-card rounded-2xl border border-border dark:border-dark-border p-6 shadow-xs space-y-3">
+            <h2 class="font-serif text-lg font-bold">APA 7th Edition References & Direct Book Links</h2>
+            <div class="space-y-3 text-xs leading-relaxed text-ink-muted dark:text-dark-muted">
+              <div>
+                <p class="text-ink dark:text-dark-ink">${BOOK_LINKS.katzung.apa}</p>
+                <a href="${BOOK_LINKS.katzung.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 mt-1 font-semibold text-teal dark:text-[#5EC4C4] hover:underline">
+                  ↗ Open Katzung 16th Ed. PDF in Google Drive
+                </a>
+              </div>
+              <div class="pt-2 border-t border-border/60 dark:border-dark-border/60">
+                <p class="text-ink dark:text-dark-ink">${BOOK_LINKS.goodman.apa}</p>
+                <a href="${BOOK_LINKS.goodman.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 mt-1 font-semibold text-teal dark:text-[#5EC4C4] hover:underline">
+                  ↗ Open Goodman & Gilman 14th Ed. PDF in Google Drive
+                </a>
+              </div>
+            </div>
+          </footer>
+
+        </article>
+      `;
+    }
+
+    function toggleCuriosity(step) {
+      state.curiosityStep[step] = !state.curiosityStep[step];
+      renderActiveTerm();
+    }
+
+    function handleFollowUpClick(jumpId, idx) {
+      if (jumpId && getAllTerms().some(t => t.id === jumpId)) {
+        selectTerm(jumpId);
+        return;
+      }
+      const term = getAllTerms().find(t => t.id === state.selectedId);
+      const item = term?.followUp?.[idx];
+      if (!item) return;
+      document.getElementById("popoverTerm").textContent = item.term;
+      document.getElementById("popoverPhonetic").textContent = `${item.ipa || ""} ${item.pronounce ? "• " + item.pronounce : ""}`;
+      document.getElementById("popoverDef").textContent = item.def || "Consult Katzung 16e or Goodman & Gilman 14e for full details.";
+      document.getElementById("popoverSpeakBtn").onclick = () => speakTerm(item.term);
+      const modal = document.getElementById("popoverModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closePopoverModal() {
+      const modal = document.getElementById("popoverModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    // =========================================================================
+    // 7. MODALS: Add Custom Term, AI Lookup Settings, Export / Import JSON
+    // =========================================================================
+    function openAddTermModal() {
+      const m = document.getElementById("addTermModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+    function closeAddTermModal() {
+      const m = document.getElementById("addTermModal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    function saveCustomTerm(e) {
+      e.preventDefault();
+      const name = document.getElementById("f_name").value.trim();
+      if (!name) return;
+      const id = "custom-" + Date.now();
+      const newTerm = {
+        id,
+        custom: true,
+        name,
+        category: document.getElementById("f_category").value,
+        ipa: document.getElementById("f_ipa").value.trim(),
+        pronounce: document.getElementById("f_pronounce").value.trim(),
+        sources: [document.getElementById("f_source").value.trim() || "Custom Note — verify with Katzung 16e / G&G 14e"],
+        what: document.getElementById("f_what").value.trim(),
+        how: document.getElementById("f_how").value.trim(),
+        why: document.getElementById("f_why").value.trim(),
+        audience: document.getElementById("f_audience").value.trim() || `Think of ${name} as a targeted clinical tool whose mechanism is outlined above.`,
+        analogy: document.getElementById("f_analogy").value.trim() || "Add your favorite memory analogy here anytime.",
+        disease: document.getElementById("f_disease").value.trim() || "Cross-check clinical indications with NCM106-1 handouts.",
+        drugsMatrix: {
+          affecting: document.getElementById("f_drugs").value.trim() || "—",
+          adverse: document.getElementById("f_adverse").value.trim() || "—",
+          toxicity: "Monitor closely for dose-dependent adverse effects.",
+          antidotes: "Supportive care; consult textbook reference."
+        },
+        followUp: []
+      };
+      state.customTerms.push(newTerm);
+      saveState();
+      document.getElementById("addTermForm").reset();
+      closeAddTermModal();
+      selectTerm(id);
+      showToast(`Added "${name}" to your library!`);
+    }
+
+    function openSettingsModal() {
+      document.getElementById("apiKeyInput").value = state.apiKey || "";
+      const m = document.getElementById("settingsModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+    function closeSettingsModal() {
+      const m = document.getElementById("settingsModal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+    function saveApiKey() {
+      state.apiKey = document.getElementById("apiKeyInput").value.trim();
+      saveState();
+      closeSettingsModal();
+      showToast("Gemini API key saved locally.");
+    }
+    function clearApiKey() {
+      state.apiKey = "";
+      document.getElementById("apiKeyInput").value = "";
+      saveState();
+      showToast("API key cleared.");
+    }
+
+    async function autoGenerateWithAI() {
+      const name = document.getElementById("f_name").value.trim();
+      if (!name) {
+        showToast("Please enter a Term Name first.");
+        return;
+      }
+      if (!state.apiKey) {
+        showToast("Add your Gemini API Key in AI Lookup Settings first.");
+        openSettingsModal();
+        return;
+      }
+      const btn = document.getElementById("aiGenerateBtn");
+      const orig = btn.textContent;
+      btn.textContent = "Generating...";
+      btn.disabled = true;
+      try {
+        const prompt = `Provide a concise JSON object for the pharmacology term "${name}" grounded in Katzung 16e and Goodman & Gilman 14e. Keys: ipa, pronounce, source, what, how, why, audience, analogy, disease, drugs, adverse. No markdown fences.`;
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+        const data = await res.json();
+        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        const cleaned = raw.replace(/```json|```/g, "").trim();
+        const parsed = JSON.parse(cleaned);
+        if (parsed.ipa) document.getElementById("f_ipa").value = parsed.ipa;
+        if (parsed.pronounce) document.getElementById("f_pronounce").value = parsed.pronounce;
+        if (parsed.source) document.getElementById("f_source").value = parsed.source;
+        if (parsed.what) document.getElementById("f_what").value = parsed.what;
+        if (parsed.how) document.getElementById("f_how").value = parsed.how;
+        if (parsed.why) document.getElementById("f_why").value = parsed.why;
+        if (parsed.audience) document.getElementById("f_audience").value = parsed.audience;
+        if (parsed.analogy) document.getElementById("f_analogy").value = parsed.analogy;
+        if (parsed.disease) document.getElementById("f_disease").value = parsed.disease;
+        if (parsed.drugs) document.getElementById("f_drugs").value = parsed.drugs;
+        if (parsed.adverse) document.getElementById("f_adverse").value = parsed.adverse;
+        showToast("Auto-filled with Gemini!");
+      } catch (err) {
+        console.error(err);
+        showToast("AI auto-fill failed. Check your API key or network.");
+      } finally {
+        btn.textContent = orig;
+        btn.disabled = false;
+      }
+    }
+
+    function exportCustomLibrary() {
+      const payload = JSON.stringify(state.customTerms, null, 2);
+      const blob = new Blob([payload], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "pharmacodex-custom-terms.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Exported custom terms JSON");
+    }
+
+    function importCustomLibrary(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed)) {
+            state.customTerms = parsed;
+            saveState();
+            renderSidebarList();
+            showToast(`Imported ${parsed.length} custom terms!`);
+          } else {
+            showToast("Invalid JSON format (expected array).");
+          }
+        } catch {
+          showToast("Could not read JSON file.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // 8. INITIALIZATION
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      renderCategoryPills();
+      renderSidebarList();
+      renderActiveTerm();
+    });
+  </script>
+</body>
+</html>
